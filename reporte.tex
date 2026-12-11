@@ -1,0 +1,98 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-tabla,es-nodecimaldot]{babel}
+\usepackage[margin=1.7cm]{geometry}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{xcolor}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  frame=single,
+  backgroundcolor=\color{gray!8},
+  breaklines=true
+}
+
+\pagestyle{empty}
+
+\begin{document}
+
+\begin{center}
+  {\Large \textbf{Compilador para calculadora de 8 bits para Motorola 68HC11}} \\[4pt]
+  {\small \textbf{Integrantes:} Kevin Jonathan Garduño Escobar 321070629 \quad Rodrigo Zaldivar Alanis 424029605}
+\end{center}
+
+\vspace{-0.2cm}
+\section*{Palabras reservadas y sintaxis básica}
+Se diseñó una calculadora de 8 bits inspirado en conceptos de diversas áreas de la física, retomando el concepto pensado para el lenguaje que el equipo iba a implementar originalmente (astronomía), orientado a generar código ensamblador para el microcontrolador Motorola 68HC11.
+
+\begin{table}[h!]
+  \centering
+  \small
+  \begin{tabular}{llll}
+    \toprule
+    \textbf{Elemento del lenguaje} & \textbf{Estructura} & \textbf{Ejemplo válido} & \textbf{Relación con la física} \\
+    \midrule
+    Entero \texttt{signed} ($-128$ a $127$) & \texttt{charged} & \texttt{charged x = -4;} & Partícula con carga ($+$/$-$) \\
+    Entero \texttt{unsigned} ($0$ a $255$) & \texttt{neutron} & \texttt{neutron y = 1;} & Partícula neutra (sin signo) \\
+    Asignación y fin de sentencia & \texttt{=} y \texttt{;} & \texttt{x = x + 1;} & --- \\
+    Aritmética y agrupación & \texttt{+}, \texttt{-}, \texttt{( )} & \texttt{x = (x - 2) + 1;} & --- \\
+    Operaciones bit a bit & \texttt{AND}, \texttt{OR}, \texttt{XOR} & \texttt{y = y OR 0xAB;} & --- \\
+    Comentarios de bloque & \texttt{/* ... */} & \texttt{/* Inicio */} & --- \\
+    Etiquetas y saltos (\texttt{goto}) & \texttt{orbit <ID>:} y \texttt{warp <ID>;} & \texttt{orbit L: ... warp L;} & Órbita y curvatura espacio-temporal \\
+    Salto condicional booleano (No if0) & \texttt{if (<cond>) warp <ID>;} & \texttt{if (x <= 0) warp L;} & Salto condicionado por curvatura \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section*{Disenio seg\'un el ciclo de vida de un programa}
+\begin{itemize}
+\item \textbf{Lexer:}
+  \begin{itemize}
+  \item \emph{Prioridad de palabras reservadas:} \texttt{charged}, \texttt{neutron}, \texttt{orbit}, \texttt{warp}, \texttt{AND}, \texttt{OR}, \texttt{XOR}, \texttt{if} se declaran antes de la expresión regular de identificadores (\texttt{[a-zA-Z\_][a-zA-Z0-9\_]*}) para aprovechar la prioridad por orden en \textit{matchings} de longitud máxima utilizados en flex.
+  \item \emph{Hexadecimales estrictos y casos límite:} Se aceptan únicamente el prefijo \texttt{0x} en minúscula y dígitos \texttt{0-9} y \texttt{A-F} en mayúscula (\texttt{0x[0-9A-F]+}). Para evitar que literales mal formados como \texttt{0x}, \texttt{0X1A} o \texttt{0x1G} se dividan silenciosamente en dos tokens válidos, se colocó una \textit{regex} de error (\texttt{0[xX][0-9a-zA-Z\_]*}) inmediatamente después del caso válido.
+  \item Se utilizó el comodín de caracteres \textbf{.} al final de todas los casos para atrapar caracteres inválidos que no coincidan con alguna cadena del lenguaje de nuestra calculadora. De esta manera, dicho caracter tendrá que pasar por todos los casos contemplados por nuestro lenguaje para determinar que no pertenece. Ya no devuelve tokens al \textit{parser}, sin embargo, continúa el análisis para cachar todos los errores del estilo y notificar el error y su respectiva línea.
+
+  \end{itemize}
+\item \textbf{Parser:}
+  \begin{itemize}
+  \item \emph{Resolución de ambigüedad con números negativos:} Como el \textit{lexer} reconoce cadenas que pertenecen a lenguajes regulares, carece de memoria de contexto, un token \texttt{-[0-9]+} rompería expresiones tales como \texttt{b-5}. Por esto, el lexer emite únicamente \texttt{TOK\_MINUS} para el guion y el \textit{parser} se encarga de distinguir la (\texttt{expr - term}) de la negación unaria (\texttt{-factor} con precedencia \texttt{\%right UMINUS}).
+  \end{itemize}
+\item \textbf{Análisis Semántico y Generación de Código (TAC $\rightarrow$ 68HC11):}
+  \begin{itemize}
+  \item \emph{Rango y tipos:} La validación del rango de 8 bits ($[-128, 255]$) se realiza durante el análisis semántico al conocer el tipo destino en la tabla de símbolos. Para operar dos expresiones que semánticamente representen un número, se restringe a que los dos operandos sean del mismo tipo; en operaciones bit a bit (\texttt{AND}, \texttt{OR}, \texttt{XOR}) el resultado es \texttt{neutron} (\emph{unsigned}) si al menos un operando lo es; no se permiten asignaciones del tipo \texttt{neutron <- charged}, pero sí del tipo \texttt{charged <- neutron} con reinterpretación en complemento a dos.
+  \item \emph{\textit{GOTOs} con y sin signo en 68HC11:} El generador emite instrucciones de salto diferenciadas según el tipo de los operandos comparados en las condicionales: \texttt{BLT}, \texttt{BLE}, \texttt{BGT}, \texttt{BGE} para \texttt{charged} y \texttt{BLO}, \texttt{BLS}, \texttt{BHI}, \texttt{BHS} para \texttt{neutron}.
+  \end{itemize}
+\end{itemize}
+
+\begin{lstlisting}[caption={Programa de prueba validado (happy\_path.astro)}]
+  /* Inicio del programa */
+  charged x = -4;
+  neutron y = 1;
+  orbit L:
+  y = y OR 0xAB;
+  x = x + 1;
+  if (x <= 0) warp L;
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Programa de prueba (error) (ugly\_path.astro)}]
+  /* prueba_errores.astro - Evidencia de detecci\'on de errores */
+  charged x = 300; /* fuera de rango */
+  neutron y = -5; /* signed */
+  y = x;
+  x = x + y;
+  x = 0x1G;
+  y = y @ 2;
+\end{lstlisting}
+
+
+\section*{Evidencias}
+\includegraphics[width=0.95\textwidth]{evidencia_ok.png}
+
+\vspace{0.4cm}
+
+\includegraphics[width=0.95\textwidth]{evidencia_errores.png}
+
+\end{document}
+

@@ -1,0 +1,8 @@
+/* happy path test-case */
+charged x = -4;
+neutron y = 1;
+
+orbit L:
+    y = y OR 0xAB;
+    x = x + 1;
+    if (x <= 0) warp L;
