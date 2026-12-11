@@ -1,0 +1,21 @@
+/* Programa válido: declaraciones, hex, aritmética, bit a bit,
+   etiquetas, saltos hacia atrás y hacia adelante */
+charged a = -5;
+neutron mask = 0x0F;
+neutron base = 20;
+neutron res = (a AND mask) + base;
+
+charged i = -3;
+charged acc;
+acc = 0;
+
+orbit CICLO:
+if (i >= 0) warp FIN;
+acc = (acc + i) XOR -1;
+i = i + 1;
+warp CICLO;
+
+orbit FIN:
+if (res >= 0xC8) warp TOPE;
+res = res - 1 OR mask;
+orbit TOPE:

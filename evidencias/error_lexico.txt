@@ -1,0 +1,6 @@
+[Error Léxico] Línea 2: Carácter no permitido '@'
+[Error Léxico] Línea 3: Literal hexadecimal inválido '0x1G'
+[Error Léxico] Línea 4: Literal hexadecimal inválido '0x'
+[Error Léxico] Línea 5: Literal hexadecimal inválido '0xff'
+
+Compilación abortada: 4 error(es) encontrado(s) (Léxicos: 4, Sintácticos: 0, Semánticos: 0).

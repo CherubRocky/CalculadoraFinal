@@ -1,98 +1,160 @@
 \documentclass[11pt,letterpaper]{article}
 \usepackage[utf8]{inputenc}
-\usepackage[spanish,es-tabla,es-nodecimaldot]{babel}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,es-nodecimaldot,es-noquoting]{babel}
 \usepackage[margin=1.7cm]{geometry}
 \usepackage{booktabs}
-\usepackage{graphicx}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{multicol}
 \usepackage{listings}
 \usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{caption}
+\captionsetup{font=small,justification=centering}
+\usepackage{titlesec}
+\titlespacing*{\section}{0pt}{8pt}{4pt}
 
 \lstset{
   basicstyle=\ttfamily\small,
   frame=single,
   backgroundcolor=\color{gray!8},
-  breaklines=true
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+           {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+           {ñ}{{\~n}}1 {Ñ}{{\~N}}1
 }
 
 \pagestyle{empty}
+\renewcommand{\lstlistingname}{Listado}
+\setlist{nosep,leftmargin=*}
 
 \begin{document}
 
+%% ===================== PORTADA =====================
+\begin{titlepage}
+  \begin{minipage}[c]{0.2\textwidth}
+    \includegraphics[width=\linewidth]{Logo_UNAM.png}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.55\textwidth}
+    \centering
+    {\Large \textbf{Universidad Nacional Autónoma de México}}\\[10pt]
+    {\large Facultad de Ciencias}\\[6pt]
+    {\large Ciencias de la Computación}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.2\textwidth}
+    \includegraphics[width=\linewidth]{Logo_FC.png}
+  \end{minipage}
+
+  \vspace{2cm}
+  \begin{center}
+    {\large Compiladores --- Semestre 2027-1}\\[1.5cm]
+    {\LARGE \textbf{Compilador para calculadora de 8 bits}}\\[6pt]
+    {\LARGE \textbf{para Motorola 68HC11}}\\[12pt]
+    {\large Miniproyecto (incluye la traducción opcional a ensamblador 68HC11)}
+
+    \vfill
+    \begin{tabular}{rl}
+      \textbf{Profesor:} & Víctor Germán Mijangos de la Cruz \\[4pt]
+      \textbf{Ayudantes:} & Alejandro Espino Gutiérrez \\
+                           & Itzel Paola Flores Carrillo \\[4pt]
+      \textbf{Ayudante de laboratorio:} & Adrián Martínez Manzo \\[12pt]
+      \textbf{Integrantes:} & Kevin Jonathan Garduño Escobar (321070629) \\
+                             & Rodrigo Zaldivar Alanis (424029605) \\
+    \end{tabular}
+
+    \vfill
+    {\large Diciembre de 2026}
+  \end{center}
+\end{titlepage}
+
+%% ===================== CUARTILLA (una página) =====================
 \begin{center}
-  {\Large \textbf{Compilador para calculadora de 8 bits para Motorola 68HC11}} \\[4pt]
-  {\small \textbf{Integrantes:} Kevin Jonathan Garduño Escobar 321070629 \quad Rodrigo Zaldivar Alanis 424029605}
+  {\large \textbf{Compilador para calculadora de 8 bits para Motorola 68HC11 --- Resumen de diseño}}
 \end{center}
 
-\vspace{-0.2cm}
-\section*{Palabras reservadas y sintaxis básica}
-Se diseñó una calculadora de 8 bits inspirado en conceptos de diversas áreas de la física, retomando el concepto pensado para el lenguaje que el equipo iba a implementar originalmente (astronomía), orientado a generar código ensamblador para el microcontrolador Motorola 68HC11.
+\vspace{-0.4cm}
+\section*{Sintaxis del lenguaje}
+Se diseñó una calculadora de 8 bits inspirada en conceptos de la física, retomando la temática pensada originalmente (astronomía): las palabras clave no chocan con nombres comunes de variables y hacen evidente el papel de cada construcción.
 
-\begin{table}[h!]
-  \centering
-  \small
-  \begin{tabular}{llll}
+\begin{center}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{@{}lllX@{}}
     \toprule
-    \textbf{Elemento del lenguaje} & \textbf{Estructura} & \textbf{Ejemplo válido} & \textbf{Relación con la física} \\
+    \textbf{Elemento} & \textbf{Sintaxis} & \textbf{Ejemplo} & \textbf{Relación con la física} \\
     \midrule
     Entero \texttt{signed} ($-128$ a $127$) & \texttt{charged} & \texttt{charged x = -4;} & Partícula con carga ($+$/$-$) \\
-    Entero \texttt{unsigned} ($0$ a $255$) & \texttt{neutron} & \texttt{neutron y = 1;} & Partícula neutra (sin signo) \\
-    Asignación y fin de sentencia & \texttt{=} y \texttt{;} & \texttt{x = x + 1;} & --- \\
-    Aritmética y agrupación & \texttt{+}, \texttt{-}, \texttt{( )} & \texttt{x = (x - 2) + 1;} & --- \\
-    Operaciones bit a bit & \texttt{AND}, \texttt{OR}, \texttt{XOR} & \texttt{y = y OR 0xAB;} & --- \\
+    Entero \texttt{unsigned} ($0$ a $255$) & \texttt{neutron} & \texttt{neutron y;} & Partícula neutra (sin signo) \\
+    Asignación / fin de sentencia & \texttt{=} \ \texttt{;} & \texttt{x = x + 1;} & --- \\
+    Operadores y agrupación & \texttt{+ - AND OR XOR ( )} & \texttt{y = (y - 2) OR 0xAB;} & --- \\
     Comentarios de bloque & \texttt{/* ... */} & \texttt{/* Inicio */} & --- \\
-    Etiquetas y saltos (\texttt{goto}) & \texttt{orbit <ID>:} y \texttt{warp <ID>;} & \texttt{orbit L: ... warp L;} & Órbita y curvatura espacio-temporal \\
-    Salto condicional booleano (No if0) & \texttt{if (<cond>) warp <ID>;} & \texttt{if (x <= 0) warp L;} & Salto condicionado por curvatura \\
+    Etiqueta / salto & \texttt{orbit ID:} \ \texttt{warp ID;} & \texttt{orbit L: ... warp L;} & Órbita y salto por curvatura \\
+    Salto condicional & \texttt{if (e OP e) warp ID;} & \texttt{if (x <= 0) warp L;} & Salto condicionado \\
     \bottomrule
-  \end{tabular}
-\end{table}
+  \end{tabularx}
+\end{center}
 
-\section*{Disenio seg\'un el ciclo de vida de un programa}
+\vspace{-0.4cm}
+\section*{Decisiones de diseño}
 \begin{itemize}
-\item \textbf{Lexer:}
-  \begin{itemize}
-  \item \emph{Prioridad de palabras reservadas:} \texttt{charged}, \texttt{neutron}, \texttt{orbit}, \texttt{warp}, \texttt{AND}, \texttt{OR}, \texttt{XOR}, \texttt{if} se declaran antes de la expresión regular de identificadores (\texttt{[a-zA-Z\_][a-zA-Z0-9\_]*}) para aprovechar la prioridad por orden en \textit{matchings} de longitud máxima utilizados en flex.
-  \item \emph{Hexadecimales estrictos y casos límite:} Se aceptan únicamente el prefijo \texttt{0x} en minúscula y dígitos \texttt{0-9} y \texttt{A-F} en mayúscula (\texttt{0x[0-9A-F]+}). Para evitar que literales mal formados como \texttt{0x}, \texttt{0X1A} o \texttt{0x1G} se dividan silenciosamente en dos tokens válidos, se colocó una \textit{regex} de error (\texttt{0[xX][0-9a-zA-Z\_]*}) inmediatamente después del caso válido.
-  \item Se utilizó el comodín de caracteres \textbf{.} al final de todas los casos para atrapar caracteres inválidos que no coincidan con alguna cadena del lenguaje de nuestra calculadora. De esta manera, dicho caracter tendrá que pasar por todos los casos contemplados por nuestro lenguaje para determinar que no pertenece. Ya no devuelve tokens al \textit{parser}, sin embargo, continúa el análisis para cachar todos los errores del estilo y notificar el error y su respectiva línea.
-
-  \end{itemize}
-\item \textbf{Parser:}
-  \begin{itemize}
-  \item \emph{Resolución de ambigüedad con números negativos:} Como el \textit{lexer} reconoce cadenas que pertenecen a lenguajes regulares, carece de memoria de contexto, un token \texttt{-[0-9]+} rompería expresiones tales como \texttt{b-5}. Por esto, el lexer emite únicamente \texttt{TOK\_MINUS} para el guion y el \textit{parser} se encarga de distinguir la (\texttt{expr - term}) de la negación unaria (\texttt{-factor} con precedencia \texttt{\%right UMINUS}).
-  \end{itemize}
-\item \textbf{Análisis Semántico y Generación de Código (TAC $\rightarrow$ 68HC11):}
-  \begin{itemize}
-  \item \emph{Rango y tipos:} La validación del rango de 8 bits ($[-128, 255]$) se realiza durante el análisis semántico al conocer el tipo destino en la tabla de símbolos. Para operar dos expresiones que semánticamente representen un número, se restringe a que los dos operandos sean del mismo tipo; en operaciones bit a bit (\texttt{AND}, \texttt{OR}, \texttt{XOR}) el resultado es \texttt{neutron} (\emph{unsigned}) si al menos un operando lo es; no se permiten asignaciones del tipo \texttt{neutron <- charged}, pero sí del tipo \texttt{charged <- neutron} con reinterpretación en complemento a dos.
-  \item \emph{\textit{GOTOs} con y sin signo en 68HC11:} El generador emite instrucciones de salto diferenciadas según el tipo de los operandos comparados en las condicionales: \texttt{BLT}, \texttt{BLE}, \texttt{BGT}, \texttt{BGE} para \texttt{charged} y \texttt{BLO}, \texttt{BLS}, \texttt{BHI}, \texttt{BHS} para \texttt{neutron}.
-  \end{itemize}
+\item \textbf{Hexadecimales estrictos.} Solo se acepta \texttt{0x} minúscula con dígitos \texttt{A-F} en mayúscula (\texttt{0x[0-9A-F]+}): una única forma canónica. Justo después va la regla de error \texttt{0[xX][0-9a-zA-Z\_]*}; por \emph{longest match}, \texttt{0x1G}, \texttt{0x} o \texttt{0xff} se reportan completos en lugar de partirse en tokens válidos (\texttt{0x1}+\texttt{G}, \texttt{0}+\texttt{x}). Ese error devuelve un número ficticio al \emph{parser} para no provocar además un falso error sintáctico.
+\item \textbf{Palabras reservadas y comodín.} Las palabras reservadas se declaran antes que la regla de identificadores, porque Flex desempata por orden. El comodín \texttt{.} va al final: solo empareja un carácter, así que únicamente gana cuando ninguna otra regla reconoce la entrada; reporta la línea, cuenta el error, descarta el carácter y el análisis continúa.
+\item \textbf{Signo menos en el parser.} El léxico no tiene contexto: un token \texttt{-[0-9]+} convertiría \texttt{b-5} en \texttt{b} seguido de \texttt{-5}. Por eso \texttt{-} siempre es un token aparte y Bison distingue la resta del menos unario, que se aplica a un factor y liga más fuerte que cualquier operador binario.
+\item \textbf{Precedencia.} De mayor a menor: paréntesis, menos unario, \texttt{+ -}, \texttt{AND}, \texttt{XOR}, \texttt{OR} (jerarquía de C). Los operadores binarios son asociativos por la izquierda (\texttt{a-b-c} es \texttt{(a-b)-c}); el menos unario es prefijo y asocia por la derecha (\texttt{-{}-x} es \texttt{-(-x)}). Se declara con \texttt{\%left}, lo que deja la gramática compacta (\texttt{expr op expr}) y sin conflictos.
+\item \textbf{Comparación solo dentro de \texttt{if}.} Los relacionales no forman parte de \texttt{expr}: solo existen en \texttt{if (expr OP expr) warp ID;}. Así, \texttt{a < b < c} o \texttt{(a < b) + 1} son errores sintácticos por construcción y cada salto tiene una sola comparación.
+\item \textbf{Etiquetas con \texttt{orbit}.} Una palabra clave al inicio identifica la etiqueta desde el primer token, sin depender del \emph{lookahead} para distinguirla de una asignación.
+\item \textbf{Tipos.} \texttt{+} y \texttt{-} exigen el mismo tipo; \texttt{AND/OR/XOR} admiten mezcla y dan \texttt{neutron} si algún operando lo es. Se permite \texttt{charged} $\leftarrow$ \texttt{neutron} (los 8 bits se reinterpretan en complemento a dos) y se rechaza \texttt{neutron} $\leftarrow$ \texttt{charged}. Una comparación mixta es error, porque no se sabría si emitir un salto con o sin signo.
+\item \textbf{Literales.} Un negativo es \texttt{charged}; de 128 a 255 es \texttt{neutron}; de 0 a 127 es \texttt{neutron} por defecto y adopta el tipo del otro operando cuando cabe en él (así \texttt{i + 1} con \texttt{i} \texttt{charged} es válido). El léxico acepta cualquier número; el semántico valida el rango $[-128, 255]$ sobre el literal y tras aplicar el menos unario, con un mensaje más claro que un error léxico.
+\item \textbf{TAC tipado.} Cada temporal y cada salto condicional llevan su tipo (\texttt{t1 (s) = ...}, \texttt{if i >= 0 (s) goto FIN}), porque el tipo decide el salto del 68HC11: para \texttt{>=}, \texttt{BGE} con signo o \texttt{BHS} sin signo.
+\item \textbf{Tabla de etiquetas.} Como un \texttt{warp} puede ir hacia adelante, la etiqueta se registra con \texttt{definida = falso} y se marca al llegar a su \texttt{orbit} (si ya lo estaba, es duplicada); las nunca definidas se reportan al terminar el archivo.
+\item \textbf{Errores.} Se reportan todos con su línea: el léxico continúa, el \emph{parser} se recupera con \texttt{error ';'} y una variable no declarada no genera errores de tipo en cascada. Con cualquier error no se genera TAC ni ensamblador: sería código de un programa inválido.
 \end{itemize}
 
-\begin{lstlisting}[caption={Programa de prueba validado (happy\_path.astro)}]
-  /* Inicio del programa */
-  charged x = -4;
-  neutron y = 1;
-  orbit L:
-  y = y OR 0xAB;
-  x = x + 1;
-  if (x <= 0) warp L;
-\end{lstlisting}
+%% ===================== EVIDENCIAS =====================
+\newpage
+\section*{Evidencia 1: programa válido}
+\lstinputlisting[basicstyle=\ttfamily\scriptsize,caption={Código fuente}]{../evidencias/happy_path.astro}
 
-\begin{lstlisting}[caption={Programa de prueba (error) (ugly\_path.astro)}]
-  /* prueba_errores.astro - Evidencia de detecci\'on de errores */
-  charged x = 300; /* fuera de rango */
-  neutron y = -5; /* signed */
-  y = x;
-  x = x + y;
-  x = 0x1G;
-  y = y @ 2;
-\end{lstlisting}
+\noindent
+\begin{minipage}[t]{0.355\textwidth}\vspace{0pt}
+  \centering
+  \includegraphics[width=6.3cm,trim=0 0 0 2.5pt,clip]{cap_valido_1.png}
+  \captionof{figure}{Tabla de símbolos y TAC tipado}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\textwidth}\vspace{0pt}
+  \centering
+  \includegraphics[width=5.5cm]{cap_valido_2.png}
+  \captionof{figure}{Ensamblador 68HC11 (1/2)}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\textwidth}\vspace{0pt}
+  \centering
+  \includegraphics[width=5.5cm]{cap_valido_3.png}
+  \captionof{figure}{Ensamblador 68HC11 (2/2): \texttt{BGE} y \texttt{BHS}}
+\end{minipage}
 
+\newpage
+\section*{Evidencia 2: error léxico}
+\lstinputlisting[caption={Código fuente}]{../evidencias/error_lexico.astro}
+\begin{center}
+  \includegraphics[width=0.82\textwidth]{cap_lexico.png}
+  \captionof{figure}{Salida: cuatro errores léxicos, sin errores en cascada}
+\end{center}
 
-\section*{Evidencias}
-\includegraphics[width=0.95\textwidth]{evidencia_ok.png}
+\section*{Evidencia 3: error sintáctico}
+\lstinputlisting[caption={Código fuente}]{../evidencias/error_sintactico.astro}
+\begin{center}
+  \includegraphics[width=0.88\textwidth]{cap_sintactico.png}
+  \captionof{figure}{Salida: dos errores sintácticos; el \emph{parser} se recupera y continúa}
+\end{center}
 
-\vspace{0.4cm}
-
-\includegraphics[width=0.95\textwidth]{evidencia_errores.png}
+\newpage
+\section*{Evidencia 4: error semántico}
+\lstinputlisting[caption={Código fuente}]{../evidencias/error_semantico.astro}
+\begin{center}
+  \includegraphics[width=\textwidth]{cap_semantico.png}
+  \captionof{figure}{Salida: ocho errores semánticos, incluido el \texttt{warp} a una etiqueta inexistente}
+\end{center}
 
 \end{document}
-

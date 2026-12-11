@@ -1,0 +1,10 @@
+[Error Semántico] Línea 4: Variable 'contador' redeclarada
+[Error Semántico] Línea 5: Operación '+' exige operandos del mismo tipo (neutron (unsigned) vs charged (signed))
+[Error Semántico] Línea 6: Variable 'total' no declarada
+[Error Semántico] Línea 8: Asignación inválida de signed a unsigned en 'salida'
+[Error Semántico] Línea 9: Constante 300 fuera de rango de 8 bits (-128 a 255)
+[Error Semántico] Línea 10: Comparación relacional entre tipos distintos (charged (signed) y neutron (unsigned))
+[Error Semántico] Línea 13: Etiqueta 'FIN' ya definida en la línea 12
+[Error Semántico] Línea 11: warp a la etiqueta 'NO_EXISTE', que nunca se define
+
+Compilación abortada: 8 error(es) encontrado(s) (Léxicos: 0, Sintácticos: 0, Semánticos: 8).

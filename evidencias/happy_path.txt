@@ -1,0 +1,100 @@
+=== TABLA DE SÍMBOLOS ===
+  a          -> charged (signed)
+  mask       -> neutron (unsigned)
+  base       -> neutron (unsigned)
+  res        -> neutron (unsigned)
+  i          -> charged (signed)
+  acc        -> charged (signed)
+
+=== CÓDIGO DE TRES DIRECCIONES (TAC) ===
+  a = -5
+  mask = 15
+  base = 20
+  t0 (u) = a AND mask
+  t1 (u) = t0 + base
+  res = t1
+  i = -3
+  acc = 0
+  CICLO:
+  if i >= 0 (s) goto FIN
+  t2 (s) = acc + i
+  t3 (s) = t2 XOR -1
+  acc = t3
+  t4 (s) = i + 1
+  i = t4
+  goto CICLO
+  FIN:
+  if res >= 200 (u) goto TOPE
+  t5 (u) = res - 1
+  t6 (u) = t5 OR mask
+  res = t6
+  TOPE:
+
+=== ENSAMBLADOR MOTOROLA 68HC11 ===
+        ORG $0000
+a        RMB 1
+mask     RMB 1
+base     RMB 1
+res      RMB 1
+i        RMB 1
+acc      RMB 1
+t0       RMB 1
+t1       RMB 1
+t2       RMB 1
+t3       RMB 1
+t4       RMB 1
+t5       RMB 1
+t6       RMB 1
+
+        ORG $C000
+    LDAA #$FB
+    STAA a
+    LDAA #$0F
+    STAA mask
+    LDAA #$14
+    STAA base
+    LDAA a
+    ANDA mask
+    STAA t0
+    LDAA t0
+    ADDA base
+    STAA t1
+    LDAA t1
+    STAA res
+    LDAA #$FD
+    STAA i
+    LDAA #$00
+    STAA acc
+CICLO:
+    LDAA i
+    CMPA #$00
+    BGE FIN
+    LDAA acc
+    ADDA i
+    STAA t2
+    LDAA t2
+    EORA #$FF
+    STAA t3
+    LDAA t3
+    STAA acc
+    LDAA i
+    ADDA #$01
+    STAA t4
+    LDAA t4
+    STAA i
+    JMP CICLO
+FIN:
+    LDAA res
+    CMPA #$C8
+    BHS TOPE
+    LDAA res
+    SUBA #$01
+    STAA t5
+    LDAA t5
+    ORAA mask
+    STAA t6
+    LDAA t6
+    STAA res
+TOPE:
+        SWI
+        END

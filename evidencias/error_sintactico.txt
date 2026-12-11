@@ -1,0 +1,4 @@
+[Error Sintáctico] Línea 4: syntax error, unexpected ;, expecting - or ( or número or identificador
+[Error Sintáctico] Línea 5: syntax error, unexpected <
+
+Compilación abortada: 2 error(es) encontrado(s) (Léxicos: 0, Sintácticos: 2, Semánticos: 0).
